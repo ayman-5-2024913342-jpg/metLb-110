@@ -1,0 +1,243 @@
+================================================Gauss Elm========================================
+program Gaussain_elm
+	implicit none
+
+	real, dimension(4, 5) :: aug_mat
+	real, dimension(4) :: x
+	integer :: i,j,k, N, pivot_row 
+	real :: temp, max_val, factor, sum_ax
+
+	N = 4
+
+	open(10, file='gauss_in.txt')
+
+	do i = 1,4
+		read(10,*) (aug_mat(i,j), j=1,5)
+	end do
+
+	print*, ""
+	print*, "Augmented Matrix:"
+	do i = 1, 4
+        write(*, '(6F8.2)') (aug_mat(i, j), j = 1, 5)
+    end do
+
+    !Partial Pivoting and Elimination Logic
+    do k = 1, N-1
+
+    	pivot_row = k
+    	max_val = abs(aug_mat(k,k))
+
+    	!Find the largest value
+    	do i = k+1, N
+
+    		if (abs(aug_mat(i, k)) > max_val) then
+    			max_val = abs(aug_mat(i, k))
+    			pivot_row = i
+    		end if 
+
+    	end do 
+
+    	!swap if necessay
+    	if (pivot_row /= k) then
+    		do j = k, n+1
+    			temp = aug_mat(k,j)
+    			aug_mat(k,j) = aug_mat(pivot_row, j)
+    			aug_mat(pivot_row, j) = temp
+    		end do
+    	end if 
+
+    	!Standard Elimination Logic
+    	do i = k+1,N
+    		factor = aug_mat(i,k) / aug_mat(k,k)
+    		do j = k, N+1
+    			aug_mat(i,j) = aug_mat(i,j) - factor * aug_mat(k,j)
+    		end do
+    	end do
+
+    end do
+
+    !Backward substitution
+    x(N) = aug_mat(N,N+1) / aug_mat(N,N) !solve for x
+
+    do i = N-1, 1, -1
+    	sum_ax = 0.0
+
+    	do j = i + 1, N 
+    		sum_ax = sum_ax + aug_mat(i, j)  * x(j)
+    	end do 
+
+		x(i) = (aug_mat(i, N+1) - sum_ax) / aug_mat(i, i)
+    end do 
+
+    do i = N-1, 1, -1
+    	sum_ax = 0.0 
+
+    	do j = i+1, N 
+    		sum_ax = sum_ax + aug_mat(i,j) * x(j)
+    	end do 
+
+    	x(i) = (aug_mat(i,N+1) - sum_ax) / aug_mat(i,i) 
+    end do 
+
+	print*, ""
+	print*, "Matrix After Gaussain Elm :"
+	do i = 1, 4
+        write(*, '(6F8.2)') (aug_mat(i, j), j = 1, 5)
+    end do
+
+    print*, ""
+    !og soln
+    do i = 1,4
+    	write(*, '(A, I1, A, F8.4)') "x(", i, ") = ", x(i)
+    end do 
+
+end program	
+
+
+===============================Mat inv=========================================================
+program mat_inv
+	implicit none
+
+	integer, parameter :: n = 4
+	real :: A(n,n), B(n), x(n), inv(n,n), aug_mat(n,2*n)
+	integer :: i,j,k, pivot_row
+	real :: max_elm, temp, factor
+
+	open(10, file="inv_in.txt")
+
+	!Reads the 4x4 aug mat
+	do i = 1,n
+		read(10, *) (A(i,j), j = 1,n)
+	end do 
+
+	!Reads the 1x4 coefficient? mat	
+	read(10,*)B
+ 	
+
+ 	aug_mat = 0.0 !initializes the augmented matrix to 0.0
+ 	aug_mat(1:n, 1:n) = A
+ 	do i = 1,n
+ 		aug_mat(i, i+n) = 1.0
+ 	end do 
+
+ 	!Partial Pivoting
+ 	do k = 1,n
+ 		
+ 		max_elm = abs(aug_mat(k,k))
+ 		pivot_row = k
+
+ 		do i = k+1,n
+ 			if (abs(aug_mat(i,k)) > max_elm) then
+ 				max_elm = abs(aug_mat(i,k))
+ 				pivot_row = i
+ 			end if 
+ 		end do 
+
+ 		if (pivot_row /= k) then
+ 			do j = k, 2*N
+ 				temp = aug_mat(k,j)
+ 				aug_mat(k,j) = aug_mat(pivot_row, j)
+ 				aug_mat(pivot_row, j) = temp
+ 			end do 
+ 		end if
+
+ 		!Elimination Process
+ 		temp = aug_mat(k,k)
+ 		if (abs(temp) < 0.00000001) then
+ 			print*,"Matrix is singular !"
+ 			stop
+ 		end if 
+
+ 		aug_mat(k, :) = aug_mat(k, :) / temp
+
+ 		do i = 1,n 
+ 			if (i /= k) then
+ 				temp = aug_mat(i,k)
+ 				aug_mat(i,:) = aug_mat(i,:) - temp*aug_mat(k,:)
+ 			end if
+ 		end do 
+ 		
+ 	end do
+
+ 	inv = aug_mat(:, n+1:2*n) 
+
+ 	print*, "Inverse Matrix A^-1: "
+
+ 	do i = 1,4
+ 		write(*,*) (inv(i,j), j=1,4)
+ 	end do 
+
+	x = matmul(inv, B)
+
+	write(*,*) "w, x, y, z =", (x(j), j = 1,4) 	
+
+end program
+
+!============================================Jacobi iter=============================================
+program jacobi_final
+    implicit none
+
+    integer, parameter :: n = 4, max_k = 1000
+    real :: A(n,n), B(n), x(n), x_new(n)
+    real :: history(n, 0:max_k)
+    integer :: i, j, k, n_iter
+    real :: sum_val, tol
+
+    ! --- 1. Initialization ---
+    x = 0.0
+    x_new = 0.0
+    history = 0.0
+    tol = 1.0e-6  ! Standard tolerance
+    
+    open(10, file="jacobi_in.txt", status='old')
+
+    ! Read Matrix A
+    do i = 1, n
+        read(10, *) (A(i,j), j=1, n)
+    end do 
+
+    ! Read Constants B
+    do i = 1, n
+        read(10, *) B(i)
+    end do
+    close(10)
+
+    ! --- 2. Jacobi Iteration ---
+    n_iter = 0
+    do k = 1, max_k
+        do i = 1, n
+            sum_val = 0.0
+            do j = 1, n
+                if (i /= j) then
+                    sum_val = sum_val + A(i,j) * x(j)
+                end if
+            end do 
+            x_new(i) = (B(i) - sum_val) / A(i,i)
+        end do 
+
+        ! Save to history for the table
+        history(:, k) = x_new
+        n_iter = k
+
+        ! Check Convergence
+        if (maxval(abs(x_new - x)) < tol) exit
+
+        ! Update for next step
+        x = x_new
+    end do
+
+    ! --- 3. Final Table Output ---
+    print*, "Jacobi Iteration Table"
+    print*, "--------------------------------------------------------------------------------"
+    
+! Header Row (Use a large number like 100 to avoid the overflow)
+write(*, '(A6, 100I10)') "k", (j, j=0, n_iter)
+
+! Data Rows
+do i = 1, n
+     !A2 (x) + I1 (index) + A2 ( ) + 100F10.4 (large pool of floats)
+    write(*, '(A2, I1, A2, 100F10.4)') "x(", i, ")", (history(i, j), j=0, n_iter)
+end do
+
+!print*, history
+end program
