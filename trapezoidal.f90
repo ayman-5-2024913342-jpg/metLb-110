@@ -16,12 +16,13 @@ program trapezoidal
 	do i = 1, n-1
 		x = a + i*h
 		sum_val = sum_val + 2.0 * f(x)
-		
-		print '(F30.5, F25.5, F30.5)', sum_val, exact_val, (abs(exact_val-sum_val)/exact_val)
 	end do 
 
-	print*, "Integral: ", h/2.0 * sum_val 
-	print*, "Exact Integral: ", exact_val
+	sum_val = h/2.0 * sum_val
+
+	print '(F30.5, F25.5, F30.5)', sum_val, exact_val, (abs(exact_val-sum_val)/exact_val)
+	!print*, "Integral: ", h/2.0 * sum_val 
+	!print*, "Exact Integral: ", exact_val
 end program
 
 real function f(t) result(u)
